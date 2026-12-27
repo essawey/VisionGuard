@@ -117,7 +117,7 @@ if __name__ == "__main__":
         def forward(self, x):
             return x.mean(dim=(1, 2, 3))
 
-    data = [{"image": torch.full((3, 256, 256), s), "label": torch.tensor(y)}
+    data = [{"image": torch.full((3, 224, 224), s), "label": torch.tensor(y)}
             for s, y in [(0.1, 0.0), (0.2, 0.0), (0.7, 1.0), (0.9, 1.0)]]
     device = "cuda" if torch.cuda.is_available() else "cpu"
     results = evaluate_model(Brightness(), torch.utils.data.DataLoader(data, batch_size=3), 0.5, device)

@@ -52,7 +52,7 @@ class CustomCNN(Detector):
         self.head = nn.Sequential(nn.Dropout(dropout), nn.Linear(2 * channels[-1], 1))
 
     def features(self, x):
-        x = self.blocks(x)  # [N, 256, 8, 8] for a 256 x 256 image
+        x = self.blocks(x)  # [N, 256, 7, 7] for a 224 x 224 image
         # the average describes the whole board, the maximum keeps a small defect visible
         return torch.cat([x.mean(dim=(2, 3)), x.amax(dim=(2, 3))], dim=1)
 
@@ -67,7 +67,7 @@ def build_model(arm):
 if __name__ == "__main__":
     for arm in ARMS:
         model = build_model(arm).eval()
-        x = torch.rand(2, 3, 256, 256, requires_grad=True)
+        x = torch.rand(2, 3, 224, 224, requires_grad=True)
         score = model(x)
         assert score.shape == (2,) and 0 <= score.min() and score.max() <= 1
         assert torch.allclose(score, torch.sigmoid(model.logits(x)))

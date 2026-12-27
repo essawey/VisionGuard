@@ -15,7 +15,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as F
 
-IMAGE_SIZE = 256
+IMAGE_SIZE = 224
 BATCH_SIZE = 32
 SEEDS = (0, 1, 2)
 

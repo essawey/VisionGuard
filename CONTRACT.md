@@ -10,7 +10,7 @@ Status: proposed. Changes need the team's agreement.
 
 | | Rule |
 |---|---|
-| `x` | Float tensor, shape `[N, 3, 256, 256]`, RGB, pixels in [0, 1] |
+| `x` | Float tensor, shape `[N, 3, 224, 224]`, RGB, pixels in [0, 1] |
 | `score` | Float tensor, shape `[N]`, probability of a defect from 0 to 1 |
 | Labels | 1 = defect, 0 = normal |
 | Decision | `score >= threshold` means defect |
