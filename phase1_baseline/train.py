@@ -25,6 +25,9 @@ from evaluate import evaluate_model, predict
 from phase1_baseline.models import ARMS, build_model
 
 SPLIT_CSV = "splits/pcb1.csv"
+# Arm B trains one layer on fixed features. At 1e-3 it was still far from trained
+# after 60 epochs, so it gets a larger step. Everything else is the same.
+LEARNING_RATE = {"a": 1e-3, "b": 1e-2}
 
 
 def cache_resized(csv_path, data_root, cache_root):
@@ -88,18 +91,24 @@ def main():
     parser.add_argument("--arm", choices=sorted(ARMS), default="a")
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--data-root", default="data")
-    parser.add_argument("--cache-root", help="default: DATA_ROOT with _256 added")
+    parser.add_argument("--cache-root", help="default: DATA_ROOT with the image size added")
     parser.add_argument("--out", default="runs")
     parser.add_argument("--epochs", type=int, default=60)
-    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--lr", type=float, help="default: LEARNING_RATE for the arm")
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--miss-cost", type=float, default=10,
                         help="how many false rejects one missed defect costs")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
+    if args.lr is None:
+        args.lr = LEARNING_RATE[args.arm]
 
     out = Path(args.out) / f"arm_{args.arm}" / f"seed{args.seed}"
     if (out / "metrics.json").exists() and not args.overwrite:
+        old_size = json.loads((out / "metrics.json").read_text())["settings"]["image_size"]
+        if old_size != IMAGE_SIZE:
+            raise SystemExit(f"{out} holds a result for {old_size} px images, but data.py now uses "
+                             f"{IMAGE_SIZE} px. Choose a new --out folder for the new size.")
         print(f"{out} is already finished. Add --overwrite to train it again.")
         return
     out.mkdir(parents=True, exist_ok=True)
@@ -168,7 +177,8 @@ def main():
     print(f"\nbest epoch {results['best_epoch']}: PR-AUC {results['pr_auc']:.3f}, AUROC {results['auroc']:.3f}")
     print(f"at threshold {threshold:.3f}: {results['tp']} of {results['tp'] + results['fn']} defects found, "
           f"{results['fp']} of {results['fp'] + results['tn']} good boards rejected")
-    print(f"training {training_seconds / 60:.1f} min, {results['parameters']:,} parameters, "
+    print(f"training {training_seconds / 60:.1f} min, {results['parameters']:,} parameters "
+          f"({results['trained_parameters']:,} trained), "
           f"{results['latency_ms']:.1f} ms per image")
     print(f"saved in {out}")
 

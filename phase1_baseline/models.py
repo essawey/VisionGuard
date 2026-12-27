@@ -1,10 +1,15 @@
 """Phase 1 detectors. Every model follows CONTRACT.md.
 
-Arm A: a small CNN trained from scratch. Arms B and C (ResNet-18) come later.
+Arm A: a small CNN trained from scratch.
+Arm B: a pretrained ResNet-18 that stays frozen; only a new final layer trains.
+Arm C (partial fine-tuning) comes later.
 Run the checks with: python -m phase1_baseline.models
 """
 import torch
 from torch import nn
+from torchvision.models import ResNet18_Weights, resnet18
+
+from data import IMAGE_SIZE
 
 
 class Detector(nn.Module):
@@ -57,7 +62,33 @@ class CustomCNN(Detector):
         return torch.cat([x.mean(dim=(2, 3)), x.amax(dim=(2, 3))], dim=1)
 
 
-ARMS = {"a": CustomCNN}
+class FrozenResNet18(Detector):
+    """Arm B: ResNet-18 as a fixed feature extractor. Only the head trains."""
+
+    def __init__(self):
+        # the pretrained weights expect the ImageNet normalisation
+        super().__init__(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+        self.backbone = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+        self.backbone.fc = nn.Identity()  # remove the 1000-class ImageNet layer
+        self.backbone.requires_grad_(False)
+        self.head = nn.Linear(512, 1)
+
+    def train(self, mode=True):
+        """Keep the backbone in eval mode.
+
+        Without this, its batch norm would update its running averages from our
+        images, so the backbone would change even though its weights are frozen.
+        """
+        super().train(mode)
+        self.backbone.eval()
+        return self
+
+    def features(self, x):
+        # no torch.no_grad() here: the attacks need the gradient of the image
+        return self.backbone(x)  # [N, 512], averaged over the whole board
+
+
+ARMS = {"a": CustomCNN, "b": FrozenResNet18}
 
 
 def build_model(arm):
@@ -67,11 +98,27 @@ def build_model(arm):
 if __name__ == "__main__":
     for arm in ARMS:
         model = build_model(arm).eval()
-        x = torch.rand(2, 3, 224, 224, requires_grad=True)
+        x = torch.rand(2, 3, IMAGE_SIZE, IMAGE_SIZE, requires_grad=True)
         score = model(x)
         assert score.shape == (2,) and 0 <= score.min() and score.max() <= 1
         assert torch.allclose(score, torch.sigmoid(model.logits(x)))
         score.sum().backward()
         assert x.grad.abs().sum() > 0, "no gradient reaches the image"
-        print(f"arm {arm}: {sum(p.numel() for p in model.parameters()):,} parameters")
+
+        # one training step must change the trained parts and nothing else
+        before = {name: value.clone() for name, value in model.state_dict().items()}
+        trained = {name for name, p in model.named_parameters() if p.requires_grad}
+        optimiser = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=1e-3)
+        model.train()
+        model.logits(x.detach()).sum().backward()
+        optimiser.step()
+        changed = {name for name, value in model.state_dict().items()
+                   if not torch.equal(value, before[name])}
+        assert trained <= changed, "a trained layer did not change"
+        if arm == "b":
+            assert changed == {"head.weight", "head.bias"}, "the frozen backbone changed"
+
+        total = sum(p.numel() for p in model.parameters())
+        print(f"arm {arm}: {total:,} parameters, "
+              f"{sum(p.numel() for p in model.parameters() if p.requires_grad):,} trained")
     print("ALL CHECKS PASSED")

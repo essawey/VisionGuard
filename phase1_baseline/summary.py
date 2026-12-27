@@ -9,14 +9,17 @@ from pathlib import Path
 import pandas as pd
 
 COLUMNS = ["pr_auc", "auroc", "recall", "false_accept_rate", "false_reject_rate", "precision",
-           "f1", "balanced_accuracy", "training_seconds", "parameters", "latency_ms",
-           "peak_gpu_memory_mb", "peak_training_memory_mb"]
+           "f1", "balanced_accuracy", "training_seconds", "parameters",
+           "trained_parameters", "latency_ms", "peak_gpu_memory_mb", "peak_training_memory_mb"]
 
 out = Path(sys.argv[1])
 runs = [json.loads(p.read_text()) for p in sorted(out.glob("arm_*/seed*/metrics.json"))]
 if not runs:
     sys.exit(f"no finished runs in {out}")
 table = pd.DataFrame(runs)
+sizes = {run["settings"]["image_size"] for run in runs}
+if len(sizes) > 1:
+    sys.exit(f"{out} mixes image sizes {sorted(sizes)}, so its arms cannot be compared")
 print(table[["arm", "seed", "best_epoch", "pr_auc", "auroc", "recall", "false_reject_rate"]]
       .round(3).to_string(index=False))
 
