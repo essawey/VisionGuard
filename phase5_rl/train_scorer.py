@@ -90,11 +90,11 @@ def set_train_mode(model):
             layer.eval()
 
 
-def train_seed(seed, sampler, epochs, device):
+def train_seed(seed, sampler, epochs, device, start_from=START_FROM):
     """Train one scorer. The last epoch is kept, so validation only sets the threshold."""
     set_seed(seed)
     torch.backends.cudnn.deterministic = True
-    model, _ = load_release(START_FROM, device)
+    model, _ = load_release(start_from, device)
     trained = [p for p in model.parameters() if p.requires_grad]  # layer4 and the head
     optimiser = torch.optim.AdamW(trained, lr=LEARNING_RATE, weight_decay=WEIGHT_DECAY)
     steps = PATCHES_PER_EPOCH // BATCH_SIZE
