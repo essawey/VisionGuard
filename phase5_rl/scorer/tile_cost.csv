@@ -1,0 +1,11 @@
+hardware,step,median_ms,times_one_tile
+"CPU x86_64, 2 threads",open the photo for tiles (672 x 504),25.848747000054573,0.8070128728235298
+"CPU x86_64, 2 threads",open the photo for v1.0 (224 x 224),21.979479000037827,0.6862120818060359
+"CPU x86_64, 2 threads",one tile: cut and score,32.03015450003477,1.0
+"CPU x86_64, 2 threads","9 tiles, one after another",282.85960499999874,8.831040918010299
+"CPU x86_64, 2 threads",9 tiles in one batch,247.13326649998635,7.715643909857446
+"CPU x86_64, 2 threads",v1.0 on the whole photo at 224 x 224,31.468029500047123,0.9824501314850967
+Tesla T4,one tile: cut and score,4.02111849996345,1.0
+Tesla T4,"9 tiles, one after another",30.557776500018008,7.599322551746676
+Tesla T4,9 tiles in one batch,13.877167999908124,3.451071635922757
+Tesla T4,v1.0 on the whole photo at 224 x 224,3.3002520000309232,0.8207298541589663
