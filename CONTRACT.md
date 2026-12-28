@@ -53,7 +53,7 @@ For teammates who need their own detector before v1.0 is ready.
 |---|---|
 | Model | ResNet-18 with ImageNet weights |
 | Trained layers | `layer4` and a new one-output final layer; the rest is frozen, with its batch norm in eval mode |
-| Loss | `BCEWithLogitsLoss`, `pos_weight` = normal / defect images in `train` (602 / 60) |
+| Loss | `BCEWithLogitsLoss`, `pos_weight` = normal / defect images in `train` (602 / 59) |
 | Optimiser | AdamW, learning rate 1e-4, weight decay 1e-4 |
 | Batch size | 32 |
 | Epochs | 20, keeping the epoch with the best validation PR-AUC |

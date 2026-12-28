@@ -26,8 +26,9 @@ from phase1_baseline.models import ARMS, build_model
 
 SPLIT_CSV = "splits/pcb1.csv"
 # Arm B trains one layer on fixed features. At 1e-3 it was still far from trained
-# after 60 epochs, so it gets a larger step. Everything else is the same.
-LEARNING_RATE = {"a": 1e-3, "b": 1e-2}
+# after 60 epochs, so it gets a larger step. Arm C changes weights that are already
+# good, so it gets a smaller step. Everything else is the same.
+LEARNING_RATE = {"a": 1e-3, "b": 1e-2, "c": 1e-4}
 
 
 def cache_resized(csv_path, data_root, cache_root):
@@ -128,7 +129,7 @@ def main():
 
     model = build_model(args.arm).to(device)
     trained = [p for p in model.parameters() if p.requires_grad]
-    # defects are rare in train, so each one counts more in the loss (602 / 60)
+    # defects are rare in train, so each one counts more in the loss (602 / 59)
     counts = train_loader.dataset.rows["label"].value_counts()
     loss_fn = nn.BCEWithLogitsLoss(pos_weight=torch.tensor(counts[0] / counts[1], device=device))
     optimiser = torch.optim.AdamW(trained, lr=args.lr, weight_decay=args.weight_decay)

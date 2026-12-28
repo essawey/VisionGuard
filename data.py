@@ -84,7 +84,7 @@ def get_loader(split, csv_path="splits/pcb1.csv", data_root="data", seed=0,
 if __name__ == "__main__":
     data_root, csv_path = sys.argv[1], sys.argv[2]
 
-    for split, expected in (("train", 662), ("val", 221), ("test", 221)):
+    for split, expected in (("train", 661), ("val", 221), ("test", 222)):
         n = len(PCBDataset(csv_path, data_root, split))
         assert n == expected, f"{split}: {n}, expected {expected}"
         print(f"{split}: {n} images")

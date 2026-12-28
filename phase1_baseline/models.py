@@ -2,7 +2,7 @@
 
 Arm A: a small CNN trained from scratch.
 Arm B: a pretrained ResNet-18 that stays frozen; only a new final layer trains.
-Arm C (partial fine-tuning) comes later.
+Arm C: the same ResNet-18, but its last block (layer4) trains too.
 Run the checks with: python -m phase1_baseline.models
 """
 import torch
@@ -88,7 +88,25 @@ class FrozenResNet18(Detector):
         return self.backbone(x)  # [N, 512], averaged over the whole board
 
 
-ARMS = {"a": CustomCNN, "b": FrozenResNet18}
+class FineTunedResNet18(FrozenResNet18):
+    """Arm C: Arm B, but the last block of the backbone (layer4) trains too.
+
+    The early layers find edges and textures, which are useful for any image.
+    layer4 is the most specific to ImageNet objects, so it is the part to adapt.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.backbone.layer4.requires_grad_(True)
+
+    def train(self, mode=True):
+        """Only layer4 follows the mode. The frozen layers stay in eval mode."""
+        super().train(mode)
+        self.backbone.layer4.train(mode)
+        return self
+
+
+ARMS = {"a": CustomCNN, "b": FrozenResNet18, "c": FineTunedResNet18}
 
 
 def build_model(arm):
@@ -117,6 +135,9 @@ if __name__ == "__main__":
         assert trained <= changed, "a trained layer did not change"
         if arm == "b":
             assert changed == {"head.weight", "head.bias"}, "the frozen backbone changed"
+        if arm == "c":
+            assert all(name.startswith(("backbone.layer4.", "head.")) for name in changed), \
+                "a frozen layer changed"
 
         total = sum(p.numel() for p in model.parameters())
         print(f"arm {arm}: {total:,} parameters, "
