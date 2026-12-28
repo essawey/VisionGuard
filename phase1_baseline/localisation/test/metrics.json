@@ -1,0 +1,15 @@
+{
+  "split": "test",
+  "seed": 1,
+  "mask_threshold": 0.05,
+  "dice": 0.6162381920679881,
+  "iou": 0.5100806589816267,
+  "defects_touched": 18,
+  "defective_boards": 21,
+  "good_boards_marked": 12,
+  "good_boards_marked_and_rejected": 0,
+  "good_boards": 201,
+  "pixel_precision": 0.7308823529411764,
+  "pixel_recall": 0.8257773558034655,
+  "pixel_pr_auc": 0.7855355973394202
+}
