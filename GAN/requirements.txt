@@ -1,0 +1,24 @@
+
+# Jupyter environment
+jupyter
+ipykernel
+
+# Numerical computing
+numpy
+pandas
+scipy
+
+# Visualization
+matplotlib
+seaborn
+
+# Image processing
+Pillow
+opencv-python
+
+# Machine learning utilities
+scikit-learn
+
+# Progress monitoring
+tqdm
+tensorboard
