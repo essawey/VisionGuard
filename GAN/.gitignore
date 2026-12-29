@@ -1,26 +1,32 @@
-# Datasets (raw, extracted and processed)
-datasets/
+# Data and output folders: ignore the files, keep CSVs
+datasets/**
+!datasets/**/
+!datasets/visa_processed/**/*.csv
+generated_samples/**
+!generated_samples/**/
+!generated_samples/**/*.csv
+checkpoints/**
+!checkpoints/**/
+!checkpoints/**/*.csv
+runs/**
+!runs/**/
+!runs/**/*.csv
+logs/**
+!logs/**/
+!logs/**/*.csv
+
+# The only images to commit
+!generated_samples/baseline_dcgan/**/*.png
+
+# Archives, arrays and model weights
 *.tar
 *.tar.gz
 *.zip
 *.npy
 *.npz
-!datasets/**/*.csv
-
-# Model weights and checkpoints
-checkpoints/
 *.pt
 *.pth
 *.ckpt
-
-# Training outputs
-generated_samples/
-runs/
-logs/
-!generated_samples/**/
-!generated_samples/**/*.csv
-!GAN/generated_samples/synthetic/epoch_1000_seed42/nearest_neighbours.png
-!GAN/generated_samples/baseline_dcgan/ *.png
 
 # Jupyter and Python
 .ipynb_checkpoints/
