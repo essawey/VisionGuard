@@ -1,0 +1,13 @@
+boards,policy,compared_with,reward_difference,low,high
+train,"DQN, no_refer","rule: tile 4, then pin side",0.7107,0.2354,1.2496
+train,"DQN, no_refer","rule: own cutoffs, no_refer",0.7077,0.3180,1.1195
+train,"DQN, no_refer","rule: may stop early, no_refer",-0.0896,-0.4787,0.3225
+train,"DQN, refer","rule: tile 4, then pin side",0.5083,0.0372,1.0115
+train,"DQN, refer","rule: own cutoffs, refer",0.6142,0.2030,1.0263
+train,"DQN, refer","rule: may stop early, refer",0.0530,-0.3171,0.3755
+val,"DQN, no_refer","rule: tile 4, then pin side",0.1448,-0.4896,0.6968
+val,"DQN, no_refer","rule: own cutoffs, no_refer",0.6561,0.2244,1.0697
+val,"DQN, no_refer","rule: may stop early, no_refer",-0.0769,-0.4932,0.3322
+val,"DQN, refer","rule: tile 4, then pin side",0.2308,-0.3602,0.7249
+val,"DQN, refer","rule: own cutoffs, refer",0.6244,0.2434,0.9421
+val,"DQN, refer","rule: may stop early, refer",0.2308,-0.1050,0.6145

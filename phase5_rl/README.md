@@ -4,6 +4,8 @@
 |---|---|---|
 | 07-A | Tile scorer | `scorer.py` |
 | 07-B | Inspection environment | `env.py` |
+| 07-C | Rules without reinforcement learning | `baselines.py` |
+| 07-D | Deep Q-Network | `dqn.py` |
 
 ## Task 07-A: tile scorer
 
@@ -196,3 +198,105 @@ Times are per board on the Tesla T4, from `scorer/tile_cost.csv`. The photo is o
 3. **Referral must be compared with referral.** A policy that may refer gets a higher reward for that alone. Compare it with the refer rule, or use `allow_refer=False`.
 4. **"Tile 4, then 7" depends on how the photos were taken.** 58 of the 59 defective training boards have the pins down. Mirrored top-bottom (view 2), it finds 35 of 59, and tiles 4 and 1 find 49.
 5. **Equal recall.** On `val`, v1.0 can also find 20 of 20 with a lower threshold, but then it rejects 21 of 201 good boards. "Tile 4, then 7" rejects 2. Both thresholds were chosen on `val`, so 07-E has to repeat this comparison on the test split.
+
+## Task 07-D: Deep Q-Network
+
+`dqn.py` trains a small neural network that chooses the next action: open a tile, PASS, FAIL or REFER. It needs no GPU and no photos. Run it from the repository folder:
+
+```
+python -m phase5_rl.dqn check      # small checks with a known best answer, about 2 minutes
+python -m phase5_rl.dqn tables     # the results below from the saved agents, a few seconds
+python -m phase5_rl.dqn train      # train all 60 agents again, 30 to 40 minutes on 4 cores
+```
+
+`train` stops if `phase5_rl/dqn` exists. Use `--out another_folder` to repeat it.
+
+| File | Contents |
+|---|---|
+| `dqn.py` | Training, grading and `load_agent()` |
+| `dqn/agents/` | 10 agents trained on all training boards: with and without REFER, seeds 0 to 4 |
+| `dqn/episodes.csv` | What every policy did on every board |
+| `dqn/results.csv` | One row per policy and seed, with times for the T4 and the CPU |
+| `dqn/differences.csv` | DQN minus rule, with 95% intervals |
+| `dqn/rule_cutoffs.json` | The cutoffs of the tuned rules, fitted on all training boards |
+| `dqn/config.json` | Settings and rewards |
+
+### Design
+
+| Part | Choice |
+|---|---|
+| Network | The 22 numbers of `flatten()`, two layers of 64, one output per action: the total reward still to come |
+| Action mask | An action that `env.valid()` forbids gets the value minus infinity, both when acting and in the learning target |
+| Replay buffer | The last 50,000 steps. Every update learns from 128 random ones |
+| Target network | Follows the trained network slowly (0.5% per update), with the Double DQN target. It is also the final policy, because it is steadier |
+| Loss | Squared error. The Huber loss, common for DQNs, would play down the rare reward of -100 |
+| Weight decay | 0.3. Without it the network learned single made-up boards by heart |
+| Training | 40,000 episodes, about 60 for each board, in random views. The last weights are kept |
+
+**Where the settings come from.** They were chosen on made-up boards with a known best answer (the ones in `check`), before any DQN result on real boards was seen. There the agent earns 8.76 of 9.00.
+
+**Split by source image.** The training boards are split into the 5 parts of `score_boards.py`. All 4 views of a board, and near-duplicates, stay in one part. Each part is graded by agents trained on the other 4. So all 59 defective training boards give a result from agents that have not seen them. The agents for `val` are trained on all training boards.
+
+**No seed is chosen.** All results are means over 5 seeds.
+
+**Tuned rules.** The DQN learns its own cutoffs from the rewards, and it may pass a board after one tile. The rules of 07-C can do neither. For a fair comparison there are two more rules. They open tile 4, then the tile at the pins, and their cutoffs are fitted on the same boards, views and rewards as the DQN:
+
+- *own cutoffs*: opens both tiles unless the first one already leads to FAIL,
+- *may stop early*: also passes the board after tile 4 if its score is very low (below 0.17).
+
+The second rule was added after the first DQN results, to find out where the gain came from.
+
+### Results
+
+Budget 3 tiles, view 0, times on the Tesla T4 from `scorer/tile_cost.csv`. The network itself adds about 0.02 ms per choice on a CPU.
+
+**Training boards, graded by agents and rules that have not seen them** (59 defective, 602 good)
+
+| Policy | Found | Missed | Referred | Good rejected | Good referred | Tiles | Scoring, ms | With opening the photo, ms | Mean reward |
+|---|---|---|---|---|---|---|---|---|---|
+| All 9 tiles in one batch | 54 | 5 | 0 | 7 | 0 | - | 13.9 | 39.7 | 5.40 |
+| Tile 4, then 7 | 53 | 6 | 0 | 6 | 0 | 1.94 | 7.8 | 33.7 | 6.79 |
+| Tile 4, then the pin side | 54 | 5 | 0 | 7 | 0 | 1.94 | 7.8 | 33.7 | 6.91 |
+| Own cutoffs | 55 | 4 | 0 | 11 | 0 | 1.92 | 7.7 | 33.6 | 6.91 |
+| **May stop early** | 55 | 4 | 0 | 10 | 0 | 1.17 | 4.7 | 30.6 | **7.71** |
+| **DQN** | 54.8 | 4.2 | 0 | 10.2 | 0 | 1.22 | 4.9 | 30.8 | **7.62** |
+| Own cutoffs, with REFER | 53 | 4 | 2 | 8 | 8 | 1.94 | 7.8 | 33.7 | 6.80 |
+| May stop early, with REFER | 55 | 3 | 1 | 7 | 27 | 1.18 | 4.8 | 30.6 | 7.36 |
+| DQN, with REFER | 54.2 | 4.6 | 0.2 | 11.8 | 1.4 | 1.25 | 5.0 | 30.9 | 7.42 |
+
+**Validation boards** (20 defective, 201 good). The scorer, v1.0 and their thresholds were chosen on them, so all rows look too good. The first four use those thresholds and gain the most.
+
+| Policy | Found | Missed | Referred | Good rejected | Good referred | Tiles | Scoring, ms | With opening the photo, ms | Mean reward |
+|---|---|---|---|---|---|---|---|---|---|
+| v1.0 on the whole photo | 18 | 2 | 0 | 1 | 0 | - | 3.3 | 25.3 | 8.05 |
+| All 9 tiles in one batch | 20 | 0 | 0 | 2 | 0 | - | 13.9 | 39.7 | 6.28 |
+| Tile 4, then 7 | 20 | 0 | 0 | 2 | 0 | 1.94 | 7.8 | 33.6 | 7.79 |
+| Tile 4, then the pin side | 20 | 0 | 0 | 2 | 0 | 1.94 | 7.8 | 33.6 | 7.79 |
+| Own cutoffs | 20 | 0 | 0 | 6 | 0 | 1.90 | 7.7 | 33.5 | 7.28 |
+| **May stop early** | 20 | 0 | 0 | 6 | 0 | 1.17 | 4.7 | 30.6 | **8.01** |
+| **DQN** | 19.8 | 0.2 | 0 | 5.4 | 0 | 1.23 | 5.0 | 30.8 | **7.94** |
+| Own cutoffs, with REFER | 20 | 0 | 0 | 4 | 2 | 1.92 | 7.7 | 33.6 | 7.40 |
+| May stop early, with REFER | 20 | 0 | 0 | 4 | 7 | 1.19 | 4.8 | 30.6 | 7.79 |
+| DQN, with REFER | 20 | 0 | 0 | 5.2 | 0.6 | 1.23 | 5.0 | 30.8 | 8.02 |
+
+### What they show
+
+- **The DQN learned a sensible policy.** On most boards it opens tile 4 and stops. It opens 1.2 tiles instead of 1.9 and finds as many defects as the rules of 07-C. On the unseen training boards its reward is 0.71 higher than that of "tile 4, then the pin side" (95% interval 0.24 to 1.25).
+- **Reinforcement learning is not the reason.** The rule that may stop early, with two cutoffs, gets the same result: DQN minus rule is -0.09 on the unseen training boards (-0.48 to 0.32) and -0.08 on `val` (-0.49 to 0.33). The gain comes from stopping after one clean tile.
+- **More good boards are rejected.** 10 instead of 7 of 602, and 5 instead of 2 of 201 on `val`. The rewards ask for this, because a missed defect costs far more than a rejected good board. So the DQN and the 07-C rules are not at the same operating point.
+- **v1.0 is still faster** and has a similar reward on `val`. It finds 18 of 20 defects, the DQN 19 or 20.
+- **REFER hardly matters.** The DQN almost never uses it.
+
+### How stable this is
+
+- The 5 seeds agree: 54 or 55 of 59 defects without REFER, reward 7.53 to 7.70. On `val`, one of the 5 misses a defect.
+- The seeds share the same 59 defective boards, so the number of boards is the real limit. Finding 55 of 59 is compatible with a true recall of about 84% to 97%, and 20 of 20 with 84% to 100%. One missed defect changes the mean reward by 0.17 on the training boards and by 0.50 on `val`.
+- The intervals above cover which boards were photographed, not the training of the scorer.
+- The parts are not perfectly separate: the scorers that scored the other 4 parts had seen the graded part. The DQN itself never sees it.
+
+### What 07-E must take into account
+
+1. **The rule to beat is "may stop early".** Beating only the 07-C rules would credit reinforcement learning with a gain that two cutoffs also give.
+2. **Equal recall.** Compare the number of rejected good boards and the time at the same recall. Both can be moved with `Rewards(...)`.
+3. **Reward sensitivity.** `train_agent(boards, seed, allow_refer, rewards=...)`, `fit_rule(..., rewards=...)` and `grade(..., rewards=...)` all take other rewards.
+4. **Test split.** Use the 5 saved agents without choosing one, and the cutoffs in `rule_cutoffs.json`. The test boards still have to be scored once by `scorer/`. The test split has not been used here.

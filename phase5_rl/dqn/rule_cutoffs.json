@@ -1,0 +1,22 @@
+{
+  "rule: own cutoffs, no_refer": {
+    "pass_below": 0.0,
+    "fail_from": 0.836014986038208,
+    "refer_from": null
+  },
+  "rule: may stop early, no_refer": {
+    "pass_below": 0.1735798716545105,
+    "fail_from": 0.836014986038208,
+    "refer_from": null
+  },
+  "rule: own cutoffs, refer": {
+    "pass_below": 0.0,
+    "fail_from": 0.9099951386451721,
+    "refer_from": 0.836014986038208
+  },
+  "rule: may stop early, refer": {
+    "pass_below": 0.1735798716545105,
+    "fail_from": 0.9099951386451721,
+    "refer_from": 0.696781575679779
+  }
+}
