@@ -17,7 +17,7 @@ def picture(size=(300, 400), format="PNG"):
 def fake_inspection(image):
     # Tests of the API do not need the real models
     result = {"model_version": "test", "score": 0.21, "refer_low": 0.2, "refer_high": 0.22,
-              "decision": "REFER", "area_marked": False, "processing_ms": 1.0}
+              "light": 0.5, "model_decision": "REFER", "decision": "REFER", "light_problem": None, "area_marked": False, "processing_ms": 1.0}
     return result, image
 
 @pytest.fixture
@@ -71,6 +71,15 @@ def test_unknown_inspection(client):
     for path in ["", "/overlay", "/report"]:
         assert client.get(f"/inspections/unknown{path}").status_code == 404
 
+@pytest.mark.parametrize("light, problem", [
+    (0.459, "The photo is too dark"),
+    (0.46, None),
+    (0.57, None),
+    (0.571, "The photo is too bright"),
+])
+def test_light_check(light, problem):
+    assert inspector.check_light(light) == problem
+
 # The real models
 needs_models = pytest.mark.skipif(
     not all(os.path.exists(os.path.join(folder, "model.pt")) for folder in (inspector.DETECTOR_DIR, inspector.UNET_DIR)),
@@ -86,3 +95,6 @@ def test_real_models_repeat_the_same_result():
     assert first["score"] == second["score"]
     assert 0 <= first["score"] <= 1
     assert overlay.size == image.size
+
+    dark, _ = inspector.inspect_board(Image.new("RGB", (500, 400), "black"))
+    assert (dark["decision"], dark["light_problem"]) == ("REFER", "The photo is too dark")

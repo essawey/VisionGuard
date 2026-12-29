@@ -16,7 +16,7 @@ def connect():
 def create_table():
     os.makedirs(STORAGE_DIR, exist_ok=True)
     with closing(connect()) as db, db:
-        # The model decision and the human decision are always separate
+        # model_decision: from the score only. decision: after the light check. human_decision: from the review
         db.execute("""
             CREATE TABLE IF NOT EXISTS inspections (
                 id TEXT PRIMARY KEY,
@@ -28,7 +28,10 @@ def create_table():
                 score REAL NOT NULL,
                 refer_low REAL NOT NULL,
                 refer_high REAL NOT NULL,
+                light REAL NOT NULL,
+                model_decision TEXT NOT NULL,
                 decision TEXT NOT NULL,
+                light_problem TEXT,
                 area_marked INTEGER NOT NULL,
                 processing_ms REAL NOT NULL,
                 human_decision TEXT,

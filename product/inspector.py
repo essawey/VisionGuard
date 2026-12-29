@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageFilter
 
-from config import DETECTOR_DIR, TEAM_DIR, UNET_DIR
+from config import DETECTOR_DIR, LIGHT_MAX, LIGHT_MIN, TEAM_DIR, UNET_DIR
 
 # The team's own code, used without changes
 sys.path.append(TEAM_DIR)
@@ -46,6 +46,13 @@ def find_defect(x):
     pixels = MODELS["unet"](x)[0].numpy()
     return to_masks(pixels, MODELS["unet_config"]["mask_threshold"])[0]
 
+def check_light(light):
+    if light < LIGHT_MIN:
+        return "The photo is too dark"
+    if light > LIGHT_MAX:
+        return "The photo is too bright"
+    return None
+
 def draw_overlay(image, mask):
     # Red outline around the marked area, on the full-size photo
     image = image.convert("RGB")
@@ -68,6 +75,9 @@ def inspect_board(image):
         x = prepare(image, config["image_size"])
         score = MODELS["detector"](x)[0].item()
         mask = find_defect(x)
+    light = x.mean().item()
+    light_problem = check_light(light)
+    model_decision = decide(score, config)
     overlay = draw_overlay(image, mask)
     processing_ms = (time.perf_counter() - start) * 1000
 
@@ -76,7 +86,11 @@ def inspect_board(image):
         "score": score,
         "refer_low": config["refer_low"],
         "refer_high": config["refer_high"],
-        "decision": decide(score, config),
+        "light": light,
+        "model_decision": model_decision,
+        # A photo with bad light always goes to a person
+        "decision": "REFER" if light_problem else model_decision,
+        "light_problem": light_problem,
         "area_marked": bool(mask.any()),
         "processing_ms": round(processing_ms, 1),
     }

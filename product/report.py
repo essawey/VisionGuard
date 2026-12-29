@@ -14,6 +14,8 @@ def make_report(row, overlay_path):
         "Model version": row["model_version"],
         "Defect score": f"{row['score']:.4f}",
         "Limits": f"PASS below {row['refer_low']:.4f}, FAIL from {row['refer_high']:.4f}, REFER between them",
+        "Model decision": row["model_decision"],
+        "Light check": f"{row['light_problem'] or 'OK'} ({row['light']:.3f})",
         "Processing time": f"{row['processing_ms']} ms",
         "Human decision": row["human_decision"] or "Not reviewed",
         "Reviewer": row["reviewer"] or "-",

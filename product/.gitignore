@@ -3,3 +3,4 @@ __pycache__/
 team/
 storage/
 .pytest_cache/
+photos/

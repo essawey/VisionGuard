@@ -26,7 +26,10 @@ def call_api(method, path, **options):
 def show_inspection(row):
     color = COLORS[row["decision"]]
     st.markdown(f"## :{color}[{row['decision']}]")
-    st.write(MEANING[row["decision"]])
+    if row["light_problem"]:
+        st.warning(f"{row['light_problem']}, so the model is not reliable. Take a new photo or check the board.")
+    else:
+        st.write(MEANING[row["decision"]])
 
     left, right = st.columns([2, 1])
     picture = call_api("GET", f"/inspections/{row['id']}/overlay")

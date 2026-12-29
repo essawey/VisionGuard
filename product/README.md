@@ -39,7 +39,7 @@ With Docker, do step 2 and then run `docker-compose up --build`.
  board photo
       |
       v
- input checks (format, size)
+ input checks (format, size, light)
       |
       +--> detector v2.0 (Aya) --> score --> PASS / FAIL / REFER
       |
@@ -63,6 +63,7 @@ With Docker, do step 2 and then run `docker-compose up --build`.
 ## Limits
 
 - Only for the VisA `pcb1` board. The app does not know if a photo shows another product.
-- v2.0 is weak on very dark and very bright photos. The app does not check the light yet.
+- v2.0 is not reliable on dark and bright photos, so the app sends them to a person. The light limits come from the
+  validation photos and are only for this camera setup.
 - The red outline is approximate. The U-Net did not touch 3 of the 21 test defects.
 - There is no login, so use it only on your own computer.
