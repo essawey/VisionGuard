@@ -5,6 +5,7 @@ datasets/
 *.zip
 *.npy
 *.npz
+!datasets/**/*.csv
 
 # Model weights and checkpoints
 checkpoints/
