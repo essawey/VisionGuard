@@ -16,6 +16,10 @@ checkpoints/
 generated_samples/
 runs/
 logs/
+!generated_samples/**/
+!generated_samples/**/*.csv
+!GAN/generated_samples/synthetic/epoch_1000_seed42/nearest_neighbours.png
+!GAN/generated_samples/baseline_dcgan/ *.png
 
 # Jupyter and Python
 .ipynb_checkpoints/
