@@ -6,6 +6,9 @@
 | 07-B | Inspection environment | `env.py` |
 | 07-C | Rules without reinforcement learning | `baselines.py` |
 | 07-D | Deep Q-Network | `dqn.py` |
+| 07-E | Final comparison and decision | `RL_REPORT.md` |
+
+**Result: reinforcement learning is dropped.** See [RL_REPORT.md](RL_REPORT.md). The sections below describe each task as it was finished, so they say that the test split was not used. It was used once, in 07-E.
 
 ## Task 07-A: tile scorer
 
@@ -300,3 +303,16 @@ Budget 3 tiles, view 0, times on the Tesla T4 from `scorer/tile_cost.csv`. The n
 2. **Equal recall.** Compare the number of rejected good boards and the time at the same recall. Both can be moved with `Rewards(...)`.
 3. **Reward sensitivity.** `train_agent(boards, seed, allow_refer, rewards=...)`, `fit_rule(..., rewards=...)` and `grade(..., rewards=...)` all take other rewards.
 4. **Test split.** Use the 5 saved agents without choosing one, and the cutoffs in `rule_cutoffs.json`. The test boards still have to be scored once by `scorer/`. The test split has not been used here.
+
+## Task 07-E: final comparison and decision
+
+The result and the reasons are in [RL_REPORT.md](RL_REPORT.md).
+
+| File | Contents |
+|---|---|
+| `final_comparison.py` | The decision rule, the test (run once, on a T4) and the time measurement |
+| `sensitivity.py` | Trains the DQN and fits the rules again with other rewards, on training boards only |
+| `final/test/` | What every policy did on every test board, the results and the decision |
+| `final/sensitivity.csv` | Results for 10 sets of rewards |
+| `final/equal_recall.csv` | Good boards rejected at equal recall, on training and validation boards |
+| `boards/test.npz` | Tile scores of the test boards |

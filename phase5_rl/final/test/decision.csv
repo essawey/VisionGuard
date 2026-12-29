@@ -1,0 +1,4 @@
+rival,ms_difference,ms_low,ms_high,more_missed,dqn_rejected,rival_rejected_at_dqn_recall,faster,not_materially_worse,passes
+may stop early,0.7746,0.5666,0.9948,0.2000,4.8000,5.8000,False,True,False
+"tile 4, then pin side",-2.1498,-2.4364,-1.8343,-1.8000,4.8000,4.4000,True,True,True
+v1.0 on the whole photo,1.6204,1.3587,1.8912,1.2000,4.8000,0.2000,False,False,False

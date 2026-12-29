@@ -1,0 +1,22 @@
+{
+  "task": "07-E final comparison",
+  "split": "test",
+  "agents": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "budget": 3,
+  "rivals": [
+    "may stop early",
+    "tile 4, then pin side",
+    "v1.0 on the whole photo"
+  ],
+  "material_increase_in_missed_boards": 1,
+  "timing_repeats": 5,
+  "hardware": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "commit": "94a36fe"
+}
