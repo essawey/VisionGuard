@@ -120,3 +120,79 @@ The directions come from `phase1_baseline/gallery/pin_direction.csv`, which uses
 5. **A referred board is not a missed defect, but it costs a person's time.** Report the referrals next to recall, or use `allow_refer=False`.
 6. **Report time as well as tiles**, with `scorer/tile_cost.csv`. Opening the photo is part of the cost.
 7. **The test split has not been used.** 07-E needs it once.
+
+## Task 07-C: rules without reinforcement learning
+
+The trained policy of 07-D has to beat these rules. Run them from the repository folder, without a GPU and without photos (about 1 minute):
+
+```
+python -m phase5_rl.baselines
+```
+
+| File | Contents |
+|---|---|
+| `baselines.py` | The rules. `play()` can also grade a trained policy |
+| `baselines/baseline_table.csv` | The results below, with times for the T4 and the CPU |
+| `baselines/tile_budget.csv` | Results of four orders for budgets of 1 to 9 tiles |
+| `baselines/v1_val_scores.csv` | Validation scores of v1.0, saved when it was trained |
+
+Every tile rule stops with FAIL as soon as a tile reaches the scorer's threshold, and otherwise ends with PASS. All rules play through `env.step()` in view 0 with a budget of 3 tiles.
+
+| Rule | How it chooses |
+|---|---|
+| v1.0 on the whole photo | Opens no tile. One look at the whole board |
+| All 9 tiles in one batch | Nothing to choose |
+| Random order | Mean of 100 random orders |
+| Tiles 0, 1, 2 | Reading order |
+| Most salient 3 tiles | Spectral residual saliency (Hou and Zhang, 2007) on the small grey photo. The photo only chooses tiles, it never decides |
+| Tile 4, then 7 | Centre, then below it. The masks of the training boards alone also give this pair |
+| Tile 4, then the pin side | Tile 7 if the pins point down, tile 1 if they point up |
+| Tile 4, then 7, refer if unsure | As above, but a board that comes close to the threshold goes to a person. The cutoff has the highest reward on the training boards |
+| Tiles 7, 4, 3 | Each next tile shows a defect on the most training boards not yet covered |
+
+### Results
+
+Times are per board on the Tesla T4, from `scorer/tile_cost.csv`. The photo is opened on the CPU. The reward counts the scoring time of v1.0 as 0.82 tiles and of the batch as 3.45 tiles.
+
+**Training boards, scored by models that have not seen them.** This is the more realistic view. The refer cutoff and the order 7, 4, 3 were chosen on these boards, so those two rows look a little too good. v1.0 is missing here because it was trained on these boards.
+
+| Rule | Defects found (of 59) | Missed | Referred | Good rejected (of 602) | Good referred | Tiles opened | Scoring, ms | With opening the photo, ms | Mean reward |
+|---|---|---|---|---|---|---|---|---|---|
+| All 9 tiles in one batch | 54 | 5 | 0 | 7 | 0 | - | 13.9 | 39.7 | 5.40 |
+| Random order | 25.9 | 33.1 | 0 | 2.5 | 0 | 2.95 | 11.9 | 37.7 | 1.43 |
+| Tiles 0, 1, 2 | 8 | 51 | 0 | 1 | 0 | 2.98 | 12.0 | 37.8 | -1.51 |
+| Most salient 3 tiles | 35 | 24 | 0 | 3 | 0 | 2.89 | 11.6 | 37.5 | 2.98 |
+| Tile 4, then 7 | 53 | 6 | 0 | 6 | 0 | 1.94 | 7.8 | 33.7 | 6.79 |
+| Tile 4, then the pin side | 54 | 5 | 0 | 7 | 0 | 1.94 | 7.8 | 33.7 | 6.91 |
+| Tile 4, then 7, refer if unsure | 53 | 3 | 3 | 6 | 10 | 1.94 | 7.8 | 33.7 | 6.99 |
+| Tiles 7, 4, 3, from training masks | 53 | 6 | 0 | 6 | 0 | 2.85 | 11.5 | 37.3 | 5.87 |
+
+**Validation boards.** Both thresholds were chosen on these boards, so every row looks too good.
+
+| Rule | Defects found (of 20) | Missed | Referred | Good rejected (of 201) | Good referred | Tiles opened | Scoring, ms | With opening the photo, ms | Mean reward |
+|---|---|---|---|---|---|---|---|---|---|
+| v1.0 on the whole photo | 18 | 2 | 0 | 1 | 0 | - | 3.3 | 25.3 | 8.05 |
+| All 9 tiles in one batch | 20 | 0 | 0 | 2 | 0 | - | 13.9 | 39.7 | 6.28 |
+| Random order | 9.5 | 10.5 | 0 | 0.5 | 0 | 2.95 | 11.9 | 37.7 | 1.75 |
+| Tiles 0, 1, 2 | 4 | 16 | 0 | 0 | 0 | 2.98 | 12.0 | 37.8 | -0.94 |
+| Most salient 3 tiles | 13 | 7 | 0 | 1 | 0 | 2.88 | 11.6 | 37.4 | 3.50 |
+| Tile 4, then 7 | 20 | 0 | 0 | 2 | 0 | 1.94 | 7.8 | 33.6 | 7.79 |
+| Tile 4, then the pin side | 20 | 0 | 0 | 2 | 0 | 1.94 | 7.8 | 33.6 | 7.79 |
+| Tile 4, then 7, refer if unsure | 20 | 0 | 0 | 2 | 5 | 1.94 | 7.8 | 33.6 | 7.45 |
+| Tiles 7, 4, 3, from training masks | 20 | 0 | 0 | 2 | 0 | 2.83 | 11.4 | 37.2 | 6.90 |
+
+### What they show
+
+- **Two tiles do the work of nine.** "Tile 4, then 7" finds 53 of 59 defects on the unseen training boards, and all 9 tiles find 54. It opens 1.94 tiles on average.
+- **The order matters.** With up to 3 tiles, a random order finds about 26 of 59.
+- **Saliency is a weak guide.** It finds 35 of 59, more than a random order but far fewer than "tile 4, then 7". It opens tile 4 first on most boards, because the parts in the centre stand out, and seldom reaches tile 7.
+- **v1.0 is the fastest and has the highest reward on `val`** (8.05 against 7.79). One look costs 3.3 ms, two tiles 7.8 ms. It misses 2 defects that the two tiles find, but 20 boards are too few to be sure.
+- **Referral costs time.** The refer rule saves 3 of the 6 missed defects on the training boards and sends 10 good boards to a person. On `val` it sends 5 good boards and gains nothing.
+
+### What 07-D and 07-E must take into account
+
+1. **The rules to beat are "tile 4, then the pin side" and "tile 4, then 7".** Beating a random order means little.
+2. **There is almost nothing left to gain in detection.** "Tile 4, then the pin side" already finds 54 of 59 and rejects 7 good boards, the same as opening all 9 tiles. More tiles cannot help, because the other missed defects are below the threshold in all 9 tiles. Only a referral or another threshold can.
+3. **Referral must be compared with referral.** A policy that may refer gets a higher reward for that alone. Compare it with the refer rule, or use `allow_refer=False`.
+4. **"Tile 4, then 7" depends on how the photos were taken.** 58 of the 59 defective training boards have the pins down. Mirrored top-bottom (view 2), it finds 35 of 59, and tiles 4 and 1 find 49.
+5. **Equal recall.** On `val`, v1.0 can also find 20 of 20 with a lower threshold, but then it rejects 21 of 201 good boards. "Tile 4, then 7" rejects 2. Both thresholds were chosen on `val`, so 07-E has to repeat this comparison on the test split.
