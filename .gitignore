@@ -1,0 +1,8 @@
+# Files from teammates, downloaded by phase3_attacks/get_team_files.py
+team/
+# VisA photos
+data/
+data_224/
+__pycache__/
+.venv/
+.DS_Store

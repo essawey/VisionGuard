@@ -1,0 +1,13 @@
+{
+  "version": "phase3-surrogate",
+  "own_model": "surrogate",
+  "image_size": 224,
+  "seed": 0,
+  "threshold": 0.0200416948646307,
+  "threshold_rule": "lowest cost on validation, one missed defect = 10 false rejects",
+  "split": "pcb1.csv",
+  "best_epoch": 56,
+  "val_pr_auc": 0.8734610533605165,
+  "epochs": 60,
+  "lr": 0.001
+}
