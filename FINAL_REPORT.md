@@ -106,7 +106,7 @@ Held-out attacks were not used to train or choose v2.0. The fourth arm, defended
 - **Still weak:** at 8/255 it misses 12 of 21 defects. At 4/255 it rejects 30 of the 43 good boards with the pins down.
 - **Light:** on test it finds 57% of the defects in dark photos, and rejects 83% of the good boards in bright photos. The product sends such photos to a person.
 
-**Selection rule**, written before the test: clean recall at least 0.90 and at most 10% of good boards rejected on validation, then the highest AUROC under PGD at 4/255. All candidates have the same speed.
+**Selection rule**, written before the test: clean recall at least 0.90 and at most 10% of good boards rejected on validation, then the highest AUROC under PGD at 4/255. Speed was not used to choose, because all candidates are a ResNet-18.
 
 ## 7. Phase 5 (optional): reinforcement learning
 
@@ -159,7 +159,7 @@ In our test with 59 training defects, it helps neither. On clean photos, ordinar
 | Data licence | Only VisA (CC BY 4.0) | The rights of the ImageNet weights must be checked before a sale |
 | GAN images not realistic | Manual review, audit, tests on real photos only | No record of a second reviewer |
 | Too strong claims about the defense | Norm, budget and held-out attacks are stated | Physical attacks not tested |
-| Overconfident scores | Temperature scaling and REFER | An attack can move a score past REFER |
+| Overconfident scores | REFER band. Temperature scaling was tried | Calibration did not improve on test, and an attack can move a score past REFER |
 | New cameras, boards or light | Light check in the product | Not tested, a pilot is needed |
 | Direction bias (pins down) | Found and reduced | Still visible under attack |
 | Unsafe automatic rejection | Human review and saved history | No login, local use only |
