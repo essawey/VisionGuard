@@ -1,0 +1,18 @@
+{
+  "version": "2.0",
+  "model": "pgd_deb30",
+  "image_size": 224,
+  "seed": 0,
+  "input": "RGB, 224x224, values 0 to 1",
+  "output": "probability of a defect",
+  "labels": {
+    "normal": 0,
+    "defect": 1
+  },
+  "resize": "PIL bilinear",
+  "temperature": 1.5297493706296739,
+  "threshold": 0.2115871655976964,
+  "refer_low": 0.2008104993198347,
+  "refer_high": 0.2278387659298535,
+  "split_hash": "1ca7ad8eaadea5ecbf554f2e7d834462"
+}
