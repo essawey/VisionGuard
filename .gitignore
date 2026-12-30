@@ -1,3 +1,8 @@
 data/
+data_224/
 *.tar
 __pycache__/
+.venv/
+.DS_Store
+# Files from teammates, downloaded by phase3_attacks/get_team_files.py
+team/

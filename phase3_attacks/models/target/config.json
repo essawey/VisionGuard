@@ -1,0 +1,13 @@
+{
+  "version": "phase3-target",
+  "own_model": "target",
+  "image_size": 224,
+  "seed": 0,
+  "threshold": 0.26303210854530334,
+  "threshold_rule": "lowest cost on validation, one missed defect = 10 false rejects",
+  "split": "pcb1.csv",
+  "best_epoch": 20,
+  "val_pr_auc": 0.9180295573020034,
+  "epochs": 20,
+  "lr": 0.0001
+}
