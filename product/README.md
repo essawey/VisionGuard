@@ -27,6 +27,7 @@ Upload a photo of a circuit board and get a decision: **PASS**, **FAIL** or **RE
    ```
 
 With Docker, do step 2 and then run `docker-compose up --build`.
+If a port is in use, choose other ports: `API_PORT=8010 DASHBOARD_PORT=8510 docker-compose up --build`.
 
 | Service | Address | Description |
 | :--- | :--- | :--- |
