@@ -1,0 +1,16 @@
+{
+  "arm": "G1",
+  "seed": 1,
+  "threshold": 0.31300216913223267,
+  "best_epoch": 18,
+  "val_pr_auc": 0.9324728436570544,
+  "epochs": 20,
+  "updates": 420,
+  "lr": 0.0001,
+  "batch_size": 32,
+  "real_images": 661,
+  "gan_images": 0,
+  "pos_weight": 10.203390121459961,
+  "device": "mps",
+  "training_seconds": 66.0
+}

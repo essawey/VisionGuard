@@ -1,72 +1,63 @@
-# VisionGuard-AI
+# VisionGuard AI
 
-Finding defects on circuit boards (PCB), and keeping the model working under adversarial attacks.
+Finds defects on photos of circuit boards, and tests what happens when someone tries to fool the model.
+MSc capstone project. The brief is [VisionGuard_AI_MSc_Capstone_Project.pdf](VisionGuard_AI_MSc_Capstone_Project.pdf).
 
-## Phase 4: Defense and robust retraining (Aya)
+**Start with the [final report](FINAL_REPORT.md).** To see the product, go to [product/](product/README.md).
 
-I trained a ResNet-18 that still finds most of the defects when the image is attacked. The final model is **v2.0**.
+## Result in short
 
-### Where to find things
+Test set: 21 defective and 201 good boards of VisA `pcb1`. The table shows defects found / good boards rejected.
 
-| Path | What it is |
-|---|---|
-| `models/v2.0/model.pt` | The final model |
-| `models/v2.0/visionguard_model.py` | Code to load the model and get a decision |
-| `models/v2.0/config.json` | Thresholds, temperature and image size |
-| `models/v2.0/metrics.json` | Clean test results |
-| `models/v2.0/MODEL_CARD.md` | All the test results and the known problems |
-| `phase4_defense/phase4_defense.ipynb` | The full notebook with the outputs |
+| Photos | v1.0 baseline | gan_v1.0 | **v2.0 defended (in the product)** |
+|---|---|---|---|
+| Clean | 20 / 2 | 21 / 3 | 19 / 7 |
+| PGD attack, 1/255 | 0 / 201 | 0 / 201 | **17 / 8** |
+| PGD attack, 4/255 | 0 / 201 | 0 / 201 | **15 / 30** |
 
-### How to use the model
+- Transfer learning gives the best clean results.
+- GAN images add no measurable value beyond ordinary transforms.
+- Without a defense, a change that nobody can see breaks the model completely.
+- The defended model is much harder to fool, but it is not safe against every attack.
+- Reinforcement learning was tested and dropped, because it is slower and misses more defects.
 
-Install `torch`, `torchvision`, `numpy` and `pillow`. Run this from the main folder of the repo:
+## Where to find things
 
-```python
-import sys
-sys.path.append("models/v2.0")
+| Phase | Owner | Folder | Main page |
+|---|---|---|---|
+| Shared rules, data and metrics | Team | `CONTRACT.md`, `data.py`, `evaluate.py`, `splits/` | [CONTRACT.md](CONTRACT.md) |
+| 1: CNN, transfer learning, classical baseline | Menna | `phase1_baseline/` | [threshold_note.md](phase1_baseline/threshold_note.md), [gallery](phase1_baseline/gallery/README.md) |
+| 2: GAN augmentation | Wadoud | `GAN/` | [PHASE2_REPORT.md](GAN/PHASE2_REPORT.md) |
+| 3: Adversarial attacks | Toqa | `phase3_attacks/` | [VULNERABILITY_REPORT.md](phase3_attacks/VULNERABILITY_REPORT.md) |
+| 4: Defense | Aya | `phase4_defense/` | [README.md](phase4_defense/README.md), [model card of v2.0](models/v2.0/MODEL_CARD.md) |
+| 5: Reinforcement learning (optional) | Menna | `phase5_rl/` | [RL_REPORT.md](phase5_rl/RL_REPORT.md) |
+| Product | Mohamed | `product/` | [README.md](product/README.md) |
 
-import numpy as np
-import torch
-from PIL import Image
-from visionguard_model import load_model, decide
+Released models: `models/v1.0`, `models/gan_v1.0`, `models/v2.0`.
 
-model, config = load_model("models/v2.0", device="cpu")   # or "cuda"
+## Run the product
 
-image = Image.open("board.jpg").convert("RGB").resize((224, 224), Image.BILINEAR)
-x = torch.from_numpy(np.array(image)).permute(2, 0, 1).float().unsqueeze(0) / 255
-
-with torch.no_grad():
-    score = model(x)[0].item()      # probability of a defect
-print(score, decide(score, config))   # PASS, REFER or FAIL
+```bash
+cd product
+python get_models.py
+docker-compose up --build
 ```
 
-- **PASS**: the board is good.
-- **FAIL**: the board has a defect.
-- **REFER**: the model is not sure, so a person checks the board.
+Dashboard: http://localhost:8501. API: http://localhost:8000/docs.
 
-Do not normalize the image. The model does it inside.
+## Run the research code
 
-### Main results
+Run everything from this folder, with Python 3.10 or newer.
 
-Test set: 222 images (21 with defects, 201 good).
+```bash
+pip install -r phase3_attacks/requirements.txt opencv-python
+python -m pytest phase3_attacks -q
+python -m phase3_attacks.attack_suite --checkpoint models/v2.0 --split test
+```
 
-| Model | Test | Defects found (recall) | Good boards rejected (FRR) |
-|---|---|---|---|
-| Baseline (no defense) | clean | 1.00 | 0.03 |
-| Baseline (no defense) | PGD attack, 4/255 | 0.00 | 1.00 |
-| **v2.0** | clean | 0.90 | 0.03 |
-| **v2.0** | PGD attack, 4/255 | 0.71 | 0.15 |
+Put the VisA `pcb1` folder in `data/`, so that `data/pcb1/Data/Images/Normal/0000.JPG` exists. See [DATA.md](DATA.md).
 
-These numbers use one threshold, without the REFER option. The baseline here is the one I trained in my notebook, not the team model v1.0.
+## Licences
 
-### Notes for the team
-
-- **Evaluation (Toqa):** attack `model.logits(x)`, or `model.raw_logits(x)` if the library needs two outputs. Do not attack the probability.
-- **Product (Mohamed):** use the example above, with the same resize, and show the three decisions.
-- **Data:** VisA pcb1, 661 train, 221 validation and 222 test images. Please use the same split when you compare models with v2.0.
-
-### Known problems
-
-- The test set has only 21 defects, so the results can change with more data.
-- In very bright images the model rejects most of the good boards. In dark images it misses more defects.
-- It was tested on one board type only, with digital attacks only.
+- Photos: [VisA](https://registry.opendata.aws/visa/), Amazon, CC BY 4.0. Photos in this repository were resized or changed.
+- Code: Apache 2.0, see [LICENSE](LICENSE).

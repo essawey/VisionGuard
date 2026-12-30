@@ -1,6 +1,6 @@
 """Held-out adaptive attacks (Task 04-I). DO NOT use them to train or tune a defense.
 
-    python -m phase3_attacks.heldout --checkpoint team/models/v2.0 --split test --data-root data
+    python -m phase3_attacks.heldout --checkpoint models/v2.0 --split test --data-root data
 
 Phase 4 already used PGD with up to 50 steps and 3 starts, always with the L-infinity norm.
 So this set has attacks that the defense has not seen:

@@ -1,0 +1,12 @@
+{
+  "accepted_images": 66,
+  "real_training_defects": 59,
+  "nearest_real_defect_of_a_real_defect_median": 0.016156017780303955,
+  "nearest_real_defect_of_a_gan_image_median": 0.05643355846405029,
+  "gan_images_closer_than_the_closest_real_pair": 0,
+  "different_real_boards_that_are_nearest": 11,
+  "mean_distance_between_real_defects": 0.05325151979923248,
+  "mean_distance_between_gan_images": 0.049586642533540726,
+  "nearest_gan_image_of_a_gan_image_median": 0.015645265579223633,
+  "real_or_gan_classifier_auroc": 1.0
+}

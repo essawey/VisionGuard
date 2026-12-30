@@ -29,7 +29,7 @@ On clean test images, 9.5% of the boards go to a person. One image takes 5.2 ms 
 
 **Attacks tested:** digital, white-box, L-infinity. PGD with 10 steps at 1, 2, 4 and 8/255, and 50 steps with 3 starts at 4/255. Not tested: physical attacks and other norms.
 
-**Independent evaluation:** Not received yet.
+**Independent evaluation:** Done in Phase 3, see `phase3_attacks/EVALUATION_V2.md`. The clean and PGD recall agree with this card. It also covers the L2 norm, a gradient-free attack and transfer attacks.
 
 **Known problems**
 - Almost all the training defects have the pins down (58 of 59), so results for pins-up defects are not reliable.

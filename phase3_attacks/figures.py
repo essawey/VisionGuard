@@ -12,7 +12,7 @@ import pandas as pd
 import torch
 
 from phase3_attacks.attack_suite import RESULTS
-from phase3_attacks.common import best_device, load_model, load_photos, run_attack, scores_of
+from phase3_attacks.common import TEAM, best_device, load_model, load_photos, run_attack, scores_of
 from phase3_attacks.pgd import pgd
 
 FIGURES = RESULTS.parent / "figures"
@@ -90,8 +90,8 @@ def main():
     pd.concat([suites, heldout.assign(set="held-out")]).to_csv(RESULTS / "toqa_results.csv", index=False)
 
     images, labels, paths = load_photos("test", args.data_root)
-    for name in ("v1.0", "v2.0"):
-        gallery(name, f"team/models/{name}", images, labels, paths, args.device)
+    for name in ("v1.0", "gan_v1.0", "v2.0"):
+        gallery(name, TEAM / "models" / name, images, labels, paths, args.device)
 
 
 if __name__ == "__main__":

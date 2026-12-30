@@ -1,0 +1,20 @@
+{
+  "photos": 222,
+  "saved_in_history": 222,
+  "largest_score_difference": 4.1461601257841707e-07,
+  "photos_outside_light_limits": 0,
+  "decisions": {
+    "defect": {
+      "FAIL": 18,
+      "PASS": 1,
+      "REFER": 2
+    },
+    "good": {
+      "FAIL": 1,
+      "PASS": 181,
+      "REFER": 19
+    }
+  },
+  "request_ms_median": 175.0,
+  "request_ms_95": 195.1
+}

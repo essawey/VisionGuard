@@ -1,4 +1,13 @@
 model,boards,group,value,count,wrong_clean,wrong_attacked
+gan_v1.0_pgd4,defect,defect_type,bent,3,0,3
+gan_v1.0_pgd4,defect,defect_type,melt,11,0,11
+gan_v1.0_pgd4,defect,defect_type,missing,3,0,3
+gan_v1.0_pgd4,defect,defect_type,mixed,1,0,1
+gan_v1.0_pgd4,defect,defect_type,scratch,3,0,3
+gan_v1.0_pgd4,defect,pins,down,20,0,20
+gan_v1.0_pgd4,defect,pins,up,1,0,1
+gan_v1.0_pgd4,good,pins,down,43,3,43
+gan_v1.0_pgd4,good,pins,up,158,0,158
 v1.0_pgd4,defect,defect_type,bent,3,0,3
 v1.0_pgd4,defect,defect_type,melt,11,1,11
 v1.0_pgd4,defect,defect_type,missing,3,0,3

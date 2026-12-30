@@ -26,6 +26,8 @@ All results use the 222 test photos: 21 defective and 201 good.
 |---|---|---|---|
 | v1.0 | Clean | 20 of 21 | 2 of 201 |
 | v1.0 | FGSM or PGD, 1/255 | 0 of 21 | 201 of 201 |
+| gan_v1.0 | Clean | 21 of 21 | 3 of 201 |
+| gan_v1.0 | FGSM or PGD, 1/255 | 0 of 21 | 201 of 201 |
 | v2.0 | Clean | 19 of 21 | 7 of 201 |
 | v2.0 | PGD, 1/255 | 17 of 21 | 8 of 201 |
 | v2.0 | PGD, 2/255 | 17 of 21 | 14 of 201 |
@@ -39,6 +41,8 @@ All results use the 222 test photos: 21 defective and 201 good.
 
 **The baseline fails completely at the smallest budget**, although random noise at 8/255 costs it only one more defect. It also fails when the attacker does not know its weights: attacked photos made on our own ResNet-18 at 4/255 make it miss all 21 defects. The small CNN is a weaker source (3 missed defects at 4/255 and 6 at 8/255).
 
+**The GAN model fails in the same way** as the baseline, at the smallest budget. Synthetic defects do not help against attacks.
+
 **The defended model is clearly harder to fool.** Stronger PGD does not lower its result, and the gradient-free attack is weaker than PGD, so we see no sign of a hidden gradient. None of the transfer attacks changed its number of found defects.
 
 **The defended model still has a weakness.** At 4/255 it rejects 30 of the 43 good boards with the pins down and none of the 158 with the pins up. This follows the photo bias of the data set, where most defective boards have the pins down.
@@ -49,4 +53,4 @@ High accuracy on clean photos says nothing about attacks: v1.0 has an AUROC of 0
 
 ## Limits
 
-The test set has only 21 defects, so the intervals are wide: the recall of v2.0 at 4/255 is 0.71, with a 95% interval from 0.50 to 0.86. We tested one board type and one seed per released model, with digital attacks only. The GAN model was not available for this evaluation. These results do not show that v2.0 is secure. They show that it is harder to fool within the tested budgets.
+The test set has only 21 defects, so the intervals are wide: the recall of v2.0 at 4/255 is 0.71, with a 95% interval from 0.50 to 0.86. We tested one board type and one seed per released model, with digital attacks only. These results do not show that v2.0 is secure. They show that it is harder to fool within the tested budgets.

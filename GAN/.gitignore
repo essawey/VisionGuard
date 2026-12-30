@@ -43,3 +43,6 @@ venv/
 # OS files
 .DS_Store
 Thumbs.db
+# The accepted GAN images and the settings of the ablation runs are part of the results
+!generated_samples/synthetic/epoch_1000_seed42/accepted/*.png
+!runs/**/*.json

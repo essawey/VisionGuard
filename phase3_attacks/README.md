@@ -22,7 +22,6 @@ Run everything from the repository folder, with Python 3.10 or newer.
 
 ```bash
 pip install -r phase3_attacks/requirements.txt
-python -m phase3_attacks.get_team_files      # shared code, v1.0 and v2.0, from fixed commits
 python -m pytest phase3_attacks -q
 ```
 
@@ -32,7 +31,7 @@ Source: https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.t
 ## Attack a model
 
 ```bash
-python -m phase3_attacks.attack_suite --checkpoint team/models/v1.0 --split test
+python -m phase3_attacks.attack_suite --checkpoint models/v1.0 --split test
 ```
 
 `--checkpoint` is the folder of the model. To tune a defense, use `--split val`. The suite takes about one minute on an Apple M5 GPU.
@@ -47,12 +46,13 @@ A new model, such as `gan_v1.0`, works without changes if its folder has one of 
 ```bash
 python -m phase3_attacks.train_own target
 python -m phase3_attacks.train_own surrogate
-for m in team/models/v1.0 team/models/v2.0 phase3_attacks/models/target phase3_attacks/models/surrogate; do
+for m in models/v1.0 models/gan_v1.0 models/v2.0 phase3_attacks/models/target phase3_attacks/models/surrogate; do
   python -m phase3_attacks.attack_suite --checkpoint $m --split test
 done
 python -m phase3_attacks.transfer
-python -m phase3_attacks.heldout --checkpoint team/models/v1.0    # slow
-python -m phase3_attacks.heldout --checkpoint team/models/v2.0    # slow
+python -m phase3_attacks.heldout --checkpoint models/v1.0    # slow
+python -m phase3_attacks.heldout --checkpoint models/gan_v1.0    # slow
+python -m phase3_attacks.heldout --checkpoint models/v2.0    # slow
 python -m phase3_attacks.figures
 python -m phase3_attacks.failures
 ```

@@ -2,7 +2,7 @@
 
 This folder is A DCGAN is trained on defective PCB1 boards from the VisA dataset to create synthetic training candidates. The goal is to test whether they help the defect detector.
 
-**Status:** whether the synthetic images improve detection has not been measured yet (experiments G0/G1/G2 below).
+**Status:** done. The synthetic images do **not** improve detection beyond ordinary transforms. Method, quality audit and results: [PHASE2_REPORT.md](PHASE2_REPORT.md).
 
 **Generated images and details:** [Google Drive folder](https://drive.google.com/drive/folders/1z3RaDZaDbcimo3BYRr1nqSL1Fszx22rX?usp=sharing)
 
@@ -104,7 +104,7 @@ Each array is 224×224×3 in [-1, 1]. If your detector uses different normalizat
 - Add synthetic images to **training only**, never to validation or test.
 - They have **no masks**. Use them for classification, not segmentation.
 
-## Comparison experiments (to do)
+## Comparison experiments (done, see PHASE2_REPORT.md)
 
 | Experiment | Training data |
 |---|---|

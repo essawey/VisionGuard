@@ -12,12 +12,12 @@ import pandas as pd
 import torch
 
 from phase3_attacks.attack_suite import RESULTS
-from phase3_attacks.common import best_device, grade, load_model, load_photos, run_attack, scores_of
+from phase3_attacks.common import TEAM, best_device, grade, load_model, load_photos, run_attack, scores_of
 from phase3_attacks.pgd import pgd
 
-OWN, TEAM = "phase3_attacks/models", "team/models"
-SOURCES = [f"{OWN}/surrogate", f"{OWN}/target", f"{TEAM}/v1.0"]
-VICTIMS = [f"{OWN}/target", f"{TEAM}/v1.0", f"{TEAM}/v2.0"]
+OWN, RELEASED = "phase3_attacks/models", TEAM / "models"
+SOURCES = [f"{OWN}/surrogate", f"{OWN}/target", f"{RELEASED}/v1.0"]
+VICTIMS = [f"{OWN}/target", f"{RELEASED}/v1.0", f"{RELEASED}/v2.0"]
 
 
 def main():

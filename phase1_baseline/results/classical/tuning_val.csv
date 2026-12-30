@@ -1,0 +1,13 @@
+model,settings,val_pr_auc
+logistic regression,"{""C"": 0.001}",0.8100715988406992
+logistic regression,"{""C"": 0.01}",0.8243680174601229
+logistic regression,"{""C"": 0.1}",0.8474816769374311
+logistic regression,"{""C"": 1}",0.8619808801330543
+SVM (RBF),"{""C"": 1, ""pca"": 50}",0.7343884861897403
+SVM (RBF),"{""C"": 1, ""pca"": 200}",0.8210952752698037
+SVM (RBF),"{""C"": 10, ""pca"": 50}",0.7837567312977142
+SVM (RBF),"{""C"": 10, ""pca"": 200}",0.8283286392026088
+SVM (RBF),"{""C"": 100, ""pca"": 50}",0.7793452029905988
+SVM (RBF),"{""C"": 100, ""pca"": 200}",0.8283286392026088
+random forest,"{""min_samples_leaf"": 1}",0.7278012252391686
+random forest,"{""min_samples_leaf"": 3}",0.7565900856725911

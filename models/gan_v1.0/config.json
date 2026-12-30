@@ -1,0 +1,17 @@
+{
+  "version": "gan_v1.0",
+  "arm": "c",
+  "model": "ResNet-18, layer4 and the last layer trained",
+  "ablation_arm": "G2",
+  "image_size": 224,
+  "threshold": 0.046320464462041855,
+  "threshold_rule": "lowest cost on validation, one missed defect = 10 false rejects",
+  "seed": 1,
+  "best_epoch": 16,
+  "val_pr_auc": 0.954949152542373,
+  "real_images": 661,
+  "gan_images": 66,
+  "gan_images_folder": "GAN/generated_samples/synthetic/epoch_1000_seed42/accepted",
+  "split": "pcb1.csv",
+  "model_sha256": "0e6dfec31f914b4d2043c757dc614bfa037b2116182de23c17de6c2699477486"
+}

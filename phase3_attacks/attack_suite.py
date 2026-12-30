@@ -1,6 +1,6 @@
 """One command that attacks any model of the team (Task 04-F).
 
-    python -m phase3_attacks.attack_suite --checkpoint team/models/v1.0 --split test --data-root data
+    python -m phase3_attacks.attack_suite --checkpoint models/v1.0 --split test --data-root data
 
 --checkpoint is the folder of a released model (config.json and model.pt).
 The suite grades clean photos, random noise, FGSM and PGD at 1, 2, 4 and 8 / 255.

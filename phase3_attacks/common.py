@@ -7,7 +7,8 @@ from pathlib import Path
 
 import torch
 
-TEAM = Path("team")
+# On main the team files are in the repository itself. On the branch toqa they are in team/
+TEAM = Path(".") if Path("data.py").exists() else Path("team")
 sys.path.insert(0, str(TEAM.resolve()))  # data.py, evaluate.py and phase1_baseline of the team
 
 SPLIT_CSV = TEAM / "splits/pcb1.csv"
