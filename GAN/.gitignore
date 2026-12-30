@@ -1,0 +1,45 @@
+# Data and output folders: ignore the files, keep CSVs
+datasets/**
+!datasets/**/
+!datasets/visa_processed/**/*.csv
+generated_samples/**
+!generated_samples/**/
+!generated_samples/**/*.csv
+checkpoints/**
+!checkpoints/**/
+!checkpoints/**/*.csv
+runs/**
+!runs/**/
+!runs/**/*.csv
+logs/**
+!logs/**/
+!logs/**/*.csv
+
+# The only images to commit
+!generated_samples/baseline_dcgan/**/*.png
+
+# Archives, arrays and model weights
+*.tar
+*.tar.gz
+*.zip
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+
+# Jupyter and Python
+.ipynb_checkpoints/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets and local settings
+.env
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
