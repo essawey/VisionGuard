@@ -1,0 +1,40 @@
+{
+  "task": "02-G localisation",
+  "model": "MaskUNet",
+  "model_sha256": "ae2e52342994a0ad7613ed25928c38b960e1f829f0e91d84d354df179a642cf3",
+  "seed": 1,
+  "image_size": 224,
+  "mask_threshold": 0.05,
+  "smallest_mark": 20,
+  "threshold_rule": "highest mean Dice over the defective validation boards",
+  "training": {
+    "epochs": 60,
+    "images_per_epoch": 192,
+    "batch_size": 16,
+    "encoder_lr": 0.0001,
+    "decoder_lr": 0.001,
+    "weight_decay": 0.0001,
+    "pixel_weight": 5,
+    "seconds": 126.19049840899993
+  },
+  "parameters": 12484417,
+  "hardware": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "commit": "669423b",
+  "validation": {
+    "method": "U-Net",
+    "seed": 1,
+    "split": "val",
+    "mask_threshold": 0.05,
+    "dice": 0.5947737236855194,
+    "iou": 0.4875922192627269,
+    "defects_touched": 16,
+    "defective_boards": 20,
+    "good_boards_marked": 12,
+    "good_boards_marked_and_rejected": 0,
+    "good_boards": 201,
+    "pixel_precision": 0.7791660394400121,
+    "pixel_recall": 0.8208055819854108,
+    "pixel_pr_auc": 0.7656108581954091
+  }
+}

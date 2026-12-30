@@ -1,0 +1,38 @@
+{
+  "task": "07-D DQN inspection policy",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "budget": 3,
+  "overview": "pins",
+  "rewards": {
+    "tile": -1,
+    "correct": 10,
+    "missed_defect": -100,
+    "false_reject": -20,
+    "refer": -5
+  },
+  "settings": {
+    "episodes": 40000,
+    "hidden": 64,
+    "batch_size": 128,
+    "learn_every": 1,
+    "learning_rate": 0.003,
+    "replay_size": 50000,
+    "warm_up": 1000,
+    "target_speed": 0.005,
+    "weight_decay": 0.3,
+    "explore_until": 0.5,
+    "explore_end": 0.05,
+    "reward_scale": 0.01
+  },
+  "trained_on": "all training boards, random views, scores from models that have not seen them",
+  "chosen_on_val": "nothing by this task, but the threshold of the tile scorer was",
+  "seconds_per_agent": 121.9,
+  "ms_per_choice_cpu": 0.024,
+  "torch": "2.16.0+cpu"
+}

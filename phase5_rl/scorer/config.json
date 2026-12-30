@@ -1,0 +1,78 @@
+{
+  "task": "07-A tile scorer",
+  "arm": "c",
+  "start_from": "models/v1.0",
+  "seed": 2,
+  "model_sha256": "4c61e38bcafbb0adb8a7532ff0fe7aa9ef168c1ce184b9ea4ea36ae3ab0c004f",
+  "board_height": 504,
+  "board_width": 672,
+  "tile_size": 224,
+  "tile_corners": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      224
+    ],
+    [
+      0,
+      448
+    ],
+    [
+      140,
+      0
+    ],
+    [
+      140,
+      224
+    ],
+    [
+      140,
+      448
+    ],
+    [
+      280,
+      0
+    ],
+    [
+      280,
+      224
+    ],
+    [
+      280,
+      448
+    ]
+  ],
+  "clear_defect_pixels": 60,
+  "threshold": 0.9444384574890137,
+  "threshold_rule": "lowest cost on validation when a board's score is its highest tile score, one missed defect = 10 false rejects",
+  "training": {
+    "epochs": 30,
+    "patches_per_epoch": 1152,
+    "batch_size": 48,
+    "lr": 0.0001,
+    "weight_decay": 0.0001,
+    "seconds": 85.39854290200014
+  },
+  "hardware": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "commit": "6e659a8",
+  "validation": {
+    "model": "tile scorer",
+    "seed": 2,
+    "tile_pr_auc": 0.8427063701500066,
+    "tile_auroc": 0.9908751919280544,
+    "threshold": 0.9444384574890137,
+    "defect_tiles_found": 30,
+    "defect_tiles": 47,
+    "clean_tiles_flagged": 4,
+    "clean_tiles": 1940,
+    "board_pr_auc": 0.9903229665071771,
+    "defects_found": 20,
+    "defective_boards": 20,
+    "good_boards_rejected": 2,
+    "good_boards": 201
+  }
+}
