@@ -5,9 +5,6 @@ datasets/**
 generated_samples/**
 !generated_samples/**/
 !generated_samples/**/*.csv
-checkpoints/**
-!checkpoints/**/
-!checkpoints/**/*.csv
 runs/**
 !runs/**/
 !runs/**/*.csv
@@ -24,7 +21,6 @@ logs/**
 *.zip
 *.npy
 *.npz
-*.pt
 *.pth
 *.ckpt
 
