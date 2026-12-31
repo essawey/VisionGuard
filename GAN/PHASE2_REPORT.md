@@ -93,7 +93,7 @@ The attack suite of Phase 3 ran on `gan_v1.0`. At 1/255 (FGSM and PGD) it finds 
 - One GAN and one set of accepted images. A better GAN could give another answer.
 - The test photos were used before by other phases of the project. They did not choose any model or setting here.
 - The plan asks for a second human reviewer of the GAN images. The repository has no record of one.
-- The generator checkpoint is not in the repository, and not in the shared Drive folder. Its author must add it.
+- The final generator is `checkpoints/baseline_dcgan/generator_1000.pt`. With seed 42 it makes the 66 accepted images again (largest difference: 1 of 255 per pixel). The checkpoints of the earlier epochs are only on the `wadood` branch.
 
 ## The first comparison
 

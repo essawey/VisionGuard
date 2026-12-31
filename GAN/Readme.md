@@ -34,14 +34,14 @@ Preprocessing resizes images to 224×224 (bilinear, not preserving aspect ratio)
 4. Run `notebooks/preprocessing.ipynb`.
 5. Run `notebooks/DCGAN_Training.ipynb`.
 
-VisA data and model checkpoints are not stored in Git.
+VisA data is not stored in Git. The only GAN checkpoint in `main` is the final generator, `checkpoints/baseline_dcgan/generator_1000.pt`.
 
 ## Using the trained Generator
 
-You need a `generator_XXXX.pt` checkpoint. Run steps 1, 2 and 9 of the training notebook (imports, paths, Generator class), then:
+Use the final generator, `checkpoints/baseline_dcgan/generator_1000.pt`. Run steps 1, 2 and 9 of the training notebook (imports, paths, Generator class), then:
 
 ```python
-checkpoint = "path/to/generator_1000.pt"   # change this
+checkpoint = "checkpoints/baseline_dcgan/generator_1000.pt"   # from the GAN folder
 
 netG = Generator().to(device)
 netG.load_state_dict(torch.load(checkpoint, map_location=device))
